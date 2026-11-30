@@ -772,11 +772,52 @@ def process_commands(state, subs):
 # TIKTOK LIVE CHECKER
 # ==========================================
 
+async def log_diagnostics(client, username):
+
+    # EXTRA EVIDENCE FOR THE LOGS ONLY. It never changes the result below.
+    # The library calls an account LIVE when TikTok's room status is not 4,
+    # using an unofficial endpoint. This prints what TikTok really answered
+    # (status, room ID, and its separate "is this room alive" check), so a
+    # wrong OFFLINE can be told apart from an account that was not live.
+
+    try:
+        web = getattr(client, "web", None) or client._web
+
+        data = await web.fetch_room_id_from_api.fetch_user_room_data(
+            web=web,
+            unique_id=username
+        )
+
+        body = data.get("data") or {}
+
+        status = (body.get("liveRoom") or {}).get("status")
+        room_id = (body.get("user") or {}).get("roomId")
+
+        alive = "n/a"
+
+        if room_id and str(room_id) != "0":
+            alive = (
+                await web.fetch_is_live.fetch_is_live_room_ids(int(room_id))
+            )[0]
+
+        print(
+            f"   [diagnostic] @{username}: status={status} "
+            f"roomId={room_id or 'none'} check_alive={alive}"
+        )
+
+    except Exception as error:
+        print(f"   [diagnostic] @{username}: unavailable ({describe(error)})")
+
+
 async def check_live(username):
 
     client = TikTokLiveClient(unique_id=username)
 
-    return await client.is_live()
+    is_live = await client.is_live()
+
+    await log_diagnostics(client, username)
+
+    return is_live
 
 
 # ==========================================
