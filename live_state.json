@@ -1,13 +1,10 @@
 {
     "accounts": {
-        "user4525838653694": true,
-        "ventsislav.angelo06": true
+        "user4525838653694": false,
+        "ventsislav.angelo06": false
     },
     "last_offline_heartbeat": 1797410505.8322473,
-    "live_since": {
-        "user4525838653694": 1797966617.3400505,
-        "ventsislav.angelo06": 1797966619.3786376
-    },
+    "live_since": {},
     "offline_checks": {},
     "offline_since": {},
     "update_offset": 667622481,
