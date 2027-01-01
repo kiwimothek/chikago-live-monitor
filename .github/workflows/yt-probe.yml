@@ -1,0 +1,37 @@
+name: YouTube probe
+
+# Manual diagnostic. Sends no Telegram messages and changes no state.
+# Compares the official API route with scraping while a channel is live.
+on:
+  workflow_dispatch:
+    inputs:
+      channel:
+        description: "YouTube handle (@name) or channel ID (UC...)"
+        required: true
+      minutes:
+        description: "How many minutes to keep checking (max 30)"
+        default: "1"
+      interval:
+        description: "Seconds between checks"
+        default: "60"
+
+permissions:
+  contents: read
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: pip install requests
+      - name: Run probe
+        env:
+          YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
+          YT_CHANNEL: ${{ inputs.channel }}
+          PROBE_MINUTES: ${{ inputs.minutes }}
+          PROBE_INTERVAL: ${{ inputs.interval }}
+        run: python yt_probe.py
